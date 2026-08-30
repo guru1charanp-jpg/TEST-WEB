@@ -5,6 +5,8 @@ import {
   Tooltip as ReTooltip,
   type TooltipProps,
 } from "recharts";
+import type { TooltipPayload, TooltipPayloadEntry } from "recharts/types/state/tooltipSlice";
+import type { NameType, ValueType } from "recharts/types/component/DefaultTooltipContent";
 
 export const PALETTE = ["#34d399", "#22d3ee", "#818cf8", "#f0abfc", "#fbbf24", "#fb7185", "#2dd4bf", "#a3e635"];
 
@@ -13,10 +15,27 @@ export const axis = {
   tick: { fill: "rgba(226,232,255,0.55)", fontSize: 11, fontFamily: "var(--font-geist-mono)" },
 };
 
-export function ChartTooltip(props: TooltipProps<number, string>) {
+type ChartTooltipFormatter = (
+  value: number,
+  name: string,
+  item: TooltipPayloadEntry,
+  index: number,
+  payload: TooltipPayload
+) => ReactNode | [ReactNode, ReactNode];
+
+export function ChartTooltip({
+  formatter,
+  ...props
+}: Omit<TooltipProps<ValueType, NameType>, "formatter"> & { formatter?: ChartTooltipFormatter }) {
   return (
     <ReTooltip
       {...props}
+      formatter={
+        formatter
+          ? (value, name, item, index, payload) =>
+              formatter(typeof value === "number" ? value : Number(value), String(name), item, index, payload)
+          : undefined
+      }
       cursor={{ stroke: "rgba(52,211,153,0.35)", strokeWidth: 1 }}
       contentStyle={{
         background: "rgba(8,12,20,0.92)",
